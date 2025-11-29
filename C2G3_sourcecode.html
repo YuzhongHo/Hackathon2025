@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MySejahtera Cities™ – Urban Health & Climate Risk AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --primary: #1b76ff;
+      --primary-soft: #e3efff;
+      --accent: #34c759;
+      --danger: #ff3b30;
+      --warning: #ffcc00;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --card-bg: #ffffff;
+      --border-soft: #e5e7eb;
+      --radius-lg: 18px;
+      --shadow-soft: 0 14px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #eef4ff 0, #f5f7fb 40%, #f5f7fb 100%);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER / NAVBAR */
+    header {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(16px);
+      background: rgba(245, 247, 251, 0.8);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(229, 231, 235, 0.7);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: conic-gradient(from 210deg, #1b76ff, #34c759, #ffcc00, #1b76ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand-logo span {
+      font-size: 18px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-text-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-text-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* LAYOUT */
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1.8fr) 320px;
+      gap: 18px;
+      padding: 18px 24px 28px;
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* LEFT COLUMN */
+    .user-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .user-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1b76ff, #34c759);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .user-meta span {
+      display: block;
+      font-size: 13px;
+    }
+
+    .user-meta small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .risk-score {
+      margin-top: 4px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(27, 118, 255, 0.1), rgba(52, 199, 89, 0.1));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .risk-score-main {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .risk-pill {
+      padding: 4px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .vitals {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .vital-item {
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid rgba(229, 231, 235, 0.8);
+      font-size: 11px;
+    }
+
+    .vital-label {
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .vital-value {
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .vital-tag {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(52, 199, 89, 0.08);
+      color: #15803d;
+    }
+
+    /* CENTER COLUMN - TABS + MAP */
+    .tabs {
+      display: inline-flex;
+      background: #e5edff;
+      padding: 3px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      font-size: 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      color: #4b5563;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #1b76ff;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .map-shell {
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #d0e2ff, #e5f4ff, #edf2ff);
+      border: 1px solid rgba(191, 219, 254, 0.9);
+      position: relative;
+      min-height: 260px;
+      padding: 12px;
+    }
+
+    .map-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .map-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .map-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    .map-body {
+      position: relative;
+      height: 220px;
+      border-radius: 14px;
+      overflow: hidden;
+      background-image: linear-gradient(#dbeafe 1px, transparent 1px),
+        linear-gradient(90deg, #dbeafe 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-position: -1px -1px;
+    }
+
+    .map-overlay-card {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .map-overlay-card strong {
+      color: #f9fafb;
+    }
+
+    .legend {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 9px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 2px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    .dot-air { background: #1b76ff; }
+    .dot-flood { background: #3b82f6; }
+    .dot-disease { background: #ef4444; }
+    .dot-report { background: #f97316; }
+
+    .map-pin {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 0 0 0 6px rgba(248, 113, 113, 0.5);
+    }
+
+    .map-pin.air { background: #1b76ff; box-shadow: 0 0 0 6px rgba(59,130,246,0.5); }
+    .map-pin.flood { background: #3b82f6; box-shadow: 0 0 0 6px rgba(37,99,235,0.4); }
+    .map-pin.disease { background: #ef4444; box-shadow: 0 0 0 6px rgba(239,68,68,0.5); }
+    .map-pin.report { background: #f97316; box-shadow: 0 0 0 6px rgba(251,146,60,0.5); }
+
+    /* RANDOM PIN POSITIONS */
+    .pin1 { top: 22%; left: 28%; }
+    .pin2 { top: 55%; left: 42%; }
+    .pin3 { top: 38%; left: 65%; }
+    .pin4 { top: 70%; left: 30%; }
+
+    /* CENTER COLUMN - ALERT FEED & REPORTS */
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .alert-list {
+      max-height: 200px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .alert-pill {
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      background: #f9fafb;
+      border: 1px solid rgba(229, 231, 235, 0.9);
+    }
+
+    .alert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .severity {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .sev-high {
+      background: rgba(248, 113, 113, 0.16);
+      color: #b91c1c;
+    }
+
+    .sev-med {
+      background: rgba(250, 204, 21, 0.2);
+      color: #92400e;
+    }
+
+    .sev-low {
+      background: rgba(52, 211, 153, 0.16);
+      color: #047857;
+    }
+
+    .tagline {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* REPORT FORM */
+    .form-group {
+      margin-bottom: 8px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 500;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    .form-control,
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      padding: 7px 9px;
+      font-size: 11px;
+      font-family: inherit;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    .form-control:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.4);
+    }
+
+    textarea {
+      min-height: 54px;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      font-size: 11px;
+      padding: 6px 0;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #1b76ff, #2563eb);
+      color: white;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .ai-analysis {
+      margin-top: 8px;
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      font-size: 11px;
+      border: 1px dashed rgba(148, 163, 184, 0.9);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.08);
+      margin-right: 4px;
+    }
+
+    /* RIGHT COLUMN - DISEASE & FEED */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .status-card {
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      font-size: 11px;
+    }
+
+    .status-label {
+      color: var(--text-muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-main {
+      font-weight: 600;
+      margin-top: 3px;
+      font-size: 12px;
+    }
+
+    .status-level {
+      margin-top: 3px;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .status-level.high {
+      background: rgba(248, 113, 113, 0.16);
+      color: #b91c1c;
+    }
+
+    .status-level.medium {
+      background: rgba(250, 204, 21, 0.16);
+      color: #92400e;
+    }
+
+    .status-level.low {
+      background: rgba(110, 231, 183, 0.16);
+      color: #047857;
+    }
+
+    .tips-list {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-left: 16px;
+      margin: 6px 0 0;
+    }
+
+    .feed-list {
+      margin-top: 6px;
+      font-size: 11px;
+      max-height: 170px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .feed-item {
+      padding: 7px 9px;
+      border-radius: 11px;
+      background: #f9fafb;
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      margin-bottom: 6px;
+    }
+
+    .feed-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+      color: var(--text-muted);
+    }
+
+    .pill-small {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.08);
+      color: #1d4ed8;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 6px 0 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <span>MC</span>
+      </div>
+      <div class="brand-text">
+        <span class="brand-text-title">MySejahtera Cities™</span>
+        <span class="brand-text-sub">Urban Health, Climate Risk & Community AI</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span>Prototype UI • C2G3 ByteBack</span>
+      <span class="chip">Preliminary Demo</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT COLUMN -->
+    <section>
+      <div class="card user-card">
+        <div class="card-header">
+          <div class="card-title">
+            👤 User Overview
+          </div>
+        </div>
+        <div class="user-header">
+          <div class="avatar">M</div>
+          <div class="user-meta">
+            <span>Kuala Lumpur Resident</span>
+            <small>Location: Taman Midah, Cheras</small>
+          </div>
+        </div>
+        <div class="risk-score">
+          <div class="risk-score-main">
+            Urban Health Risk Today
+            <br />
+            <strong>Moderate (62/100)</strong>
+          </div>
+          <div class="risk-pill">
+            🟡 Caution: Haze + Dengue
+          </div>
+        </div>
+
+        <div class="vitals">
+          <div class="vital-item">
+            <span class="vital-label">Air Quality (PM2.5)</span>
+            <span class="vital-value">78 μg/m³</span>
+            <span class="vital-tag">Unhealthy for sensitive groups</span>
+          </div>
+          <div class="vital-item">
+            <span class="vital-label">Flood Risk</span>
+            <span class="vital-value">Elevated</span>
+            <span class="vital-tag">Heavy rain in next 3 hrs</span>
+          </div>
+          <div class="vital-item">
+            <span class="vital-label">Dengue Signal</span>
+            <span class="vital-value">Cluster Nearby</span>
+            <span class="vital-tag">2 blocks from your area</span>
+          </div>
+          <div class="vital-item">
+            <span class="vital-label">Nearest Klinik Kesihatan</span>
+            <span class="vital-value">3.2 km</span>
+            <span class="vital-tag">Est. 12 min drive</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN -->
+    <section>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            🗺️ City Health & Climate Map
+          </div>
+          <div class="card-subtitle">KL • Real-time layers: Air, Flood, Disease, Community Reports</div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+          <button class="tab-btn" data-tab="report">Report Issue</button>
+          <button class="tab-btn" data-tab="alerts">Disease Alerts</button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div class="tab-panel" id="tab-dashboard">
+          <div class="map-shell">
+            <div class="map-top">
+              <span>Current focus: Cheras, Kuala Lumpur</span>
+              <div class="map-badges">
+                <span class="map-badge">Air Quality Layer</span>
+                <span class="map-badge">Flood & Heavy Rain</span>
+                <span class="map-badge">Disease Clusters</span>
+                <span class="map-badge">Community Reports</span>
+              </div>
+            </div>
+            <div class="map-body">
+              <div class="legend">
+                <div class="legend-row">
+                  <span class="dot dot-air"></span> Air Quality Hotspot
+                </div>
+                <div class="legend-row">
+                  <span class="dot dot-flood"></span> Flood / Heavy Rain
+                </div>
+                <div class="legend-row">
+                  <span class="dot dot-disease"></span> Disease Cluster
+                </div>
+                <div class="legend-row">
+                  <span class="dot dot-report"></span> User Report
+                </div>
+              </div>
+
+              <!-- Simulated pins -->
+              <div class="map-pin air pin1"></div>
+              <div class="map-pin flood pin2"></div>
+              <div class="map-pin disease pin3"></div>
+              <div class="map-pin report pin4"></div>
+
+              <div class="map-overlay-card">
+                <div>
+                  <strong>AI Summary for Your Area</strong><br />
+                  Haze + recent flooding + dengue cluster → <b>Moderate risk</b>. Extra caution for asthma, elderly and young children.
+                </div>
+                <button class="btn btn-primary" type="button">
+                  View personalised tips
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <div class="card-subtitle" style="margin-bottom:6px;">🔔 Live Health & Climate Alerts</div>
+              <div class="alert-list" id="alertList">
+                <div class="alert-pill">
+                  <div class="alert-header">
+                    <span><strong>Dengue Alert – High</strong> • Taman Midah</span>
+                    <span class="severity sev-high">RED • Critical</span>
+                  </div>
+                  <div>Multiple cases reported in the last 7 days. Remove stagnant water, use repellents, and seek care if high fever persists.</div>
+                  <div class="tagline">Source: MOH + community reports</div>
+                </div>
+                <div class="alert-pill">
+                  <div class="alert-header">
+                    <span><strong>Haze Warning – Unhealthy</strong></span>
+                    <span class="severity sev-med">ORANGE • High</span>
+                  </div>
+                  <div>PM2.5 rising due to regional haze. Recommended to limit outdoor activities, especially for asthma and heart patients.</div>
+                  <div class="tagline">Source: DOE + OpenAQ</div>
+                </div>
+                <div class="alert-pill">
+                  <div class="alert-header">
+                    <span><strong>Flash Flood Watch</strong> • Cheras–Pudu corridor</span>
+                    <span class="severity sev-med">ORANGE • Elevated</span>
+                  </div>
+                  <div>Heavy rainfall expected within 3 hours. Avoid walking through floodwaters; keep essential meds and documents dry.</div>
+                  <div class="tagline">Source: MetMalaysia + DID + AI forecast</div>
+                </div>
+                <div class="alert-pill">
+                  <div class="alert-header">
+                    <span><strong>Clinic Crowding</strong> • Klinik Kesihatan Cheras</span>
+                    <span class="severity sev-low">GREEN • Info</span>
+                  </div>
+                  <div>Higher than usual visitor load detected. Consider alternative clinics if non-urgent.</div>
+                  <div class="tagline">Source: Facility data + AI image analysis</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card-subtitle" style="margin-bottom:6px;">📍 Community Reports Near You</div>
+              <div class="alert-list">
+                <div class="alert-pill">
+                  <div class="alert-header">
+                    <span><strong>Stagnant water spotted</strong></span>
+                    <span class="severity sev-med">AI: Likely Dengue Risk</span>
+                  </div>
+                  <div>Back lane behind Block B, PPR Sri Permaisuri. Screenshot verified by AI + 3 neighbours.</div>
+                  <div class="tagline">Credibility: High • Status: Forwarded to DBKL</div>
+                </div>
+                <div class="alert-pill">
+                  <div class="alert-header">
+                    <span><strong>Strong burning smell</strong></span>
+                    <span class="severity sev-med">AIR • Elevated</span>
+                  </div>
+                  <div>Residents reporting haze-like smell near Jalan Loke Yew. AI cross-check: matches DOE readings.</div>
+                  <div class="tagline">Credibility: Medium • Status: Monitoring</div>
+                </div>
+                <div class="alert-pill">
+                  <div class="alert-header">
+                    <span><strong>Flooded walkway</strong></span>
+                    <span class="severity sev-high">FLOOD • Avoid</span>
+                  </div>
+                  <div>Underpass near Taman Connaught MRT showing knee-level water. AI image: unsafe to walk.</div>
+                  <div class="tagline">Credibility: High • Status: Alert to NADMA</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORT TAB -->
+        <div class="tab-panel" id="tab-report" style="display:none;">
+          <div class="two-col">
+            <div>
+              <div class="card-subtitle" style="margin-bottom:6px;">📝 Submit a Community Report</div>
+              <form id="reportForm">
+                <div class="form-group">
+                  <label class="form-label">Category</label>
+                  <select class="form-control" id="category">
+                    <option value="flood">Flood / Heavy Rain</option>
+                    <option value="air">Air Quality / Haze</option>
+                    <option value="stagnant">Stagnant Water / Dengue</option>
+                    <option value="clinic">Clinic Access / Overcrowding</option>
+                    <option value="disease">Disease Concern / Many Sick</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Location</label>
+                  <input type="text" class="form-control" id="location" placeholder="e.g. Back lane behind Block C, Taman Midah" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description</label>
+                  <textarea id="description" placeholder="Briefly describe what you see, e.g. ankle-deep water, strong smell, many mosquitoes..." ></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Photo (optional)</label>
+                  <input type="file" id="photo" accept="image/*" />
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+                  <button type="submit" class="btn btn-primary">Submit report</button>
+                  <button type="button" class="btn btn-ghost" onclick="fakeFillExample()">Use example data</button>
+                </div>
+              </form>
+
+              <div class="ai-analysis" id="aiAnalysis" style="display:none;">
+                <strong>🔍 AI preliminary analysis</strong>
+                <div id="aiSummaryText" style="margin-top:4px;">
+                  <!-- JS will insert dynamic text here -->
+                </div>
+                <div style="margin-top:6px;">
+                  <span class="badge" id="credTag">Credibility: Estimating...</span>
+                  <span class="badge" id="riskTag">Risk Level: -</span>
+                  <span class="badge">Image Check: Pending</span>
+                </div>
+                <div style="margin-top:5px; font-size:10px; color:var(--text-muted);">
+                  *This is a prototype. AI logic is simulated for demonstration purposes.
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card-subtitle" style="margin-bottom:6px;">✨ What happens after you report?</div>
+              <div class="alert-list">
+                <div class="alert-pill">
+                  <strong>Step 1 – AI analysis</strong>
+                  <div>We analyse text + photo to detect flood level, dengue risk, haze intensity, or clinic crowding.</div>
+                </div>
+                <div class="alert-pill">
+                  <strong>Step 2 – Cross-check with data</strong>
+                  <div>AI compares your report with rainfall, AQI, disease cases, and other nearby reports.</div>
+                </div>
+                <div class="alert-pill">
+                  <strong>Step 3 – Credibility scoring</strong>
+                  <div>Suspicious / AI-generated images are flagged; consistent reports gain higher trust.</div>
+                </div>
+                <div class="alert-pill">
+                  <strong>Step 4 – Action & alerts</strong>
+                  <div>High-credibility risks appear on the city map, trigger alerts, and are shared with local authorities.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALERTS TAB -->
+        <div class="tab-panel" id="tab-alerts" style="display:none;">
+          <div class="two-col">
+            <div>
+              <div class="card-subtitle" style="margin-bottom:6px;">🧬 Disease & Outbreak Status (KL)</div>
+              <div class="status-grid">
+                <div class="status-card">
+                  <div class="status-label">Dengue</div>
+                  <div class="status-main">High in Cheras</div>
+                  <div class="status-level high">RED • Cluster detected</div>
+                </div>
+                <div class="status-card">
+                  <div class="status-label">Respiratory Illness</div>
+                  <div class="status-main">Rising</div>
+                  <div class="status-level medium">ORANGE • Monitor</div>
+                </div>
+                <div class="status-card">
+                  <div class="status-label">Leptospirosis</div>
+                  <div class="status-main">Post-flood concern</div>
+                  <div class="status-level medium">ORANGE • Caution</div>
+                </div>
+                <div class="status-card">
+                  <div class="status-label">HFMD</div>
+                  <div class="status-main">Localised</div>
+                  <div class="status-level low">GREEN • Local clusters</div>
+                </div>
+              </div>
+              <ul class="tips-list">
+                <li>Alerts based on MOH data, clinic trends & environmental triggers.</li>
+                <li>AI predicts which neighbourhoods may see rising cases next.</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="card-subtitle" style="margin-bottom:6px;">💡 Personalised Tips (Example)</div>
+              <div class="feed-list">
+                <div class="feed-item">
+                  <div class="feed-meta">
+                    <span>For asthma / lung conditions</span>
+                    <span class="pill-small">Air Quality • Unhealthy</span>
+                  </div>
+                  <div>Limit outdoor activity during peak haze hours, keep windows closed, and have your inhaler nearby.</div>
+                </div>
+                <div class="feed-item">
+                  <div class="feed-meta">
+                    <span>For flood-affected residents</span>
+                    <span class="pill-small">Flood • Leptospirosis Risk</span>
+                  </div>
+                  <div>Avoid wading in floodwater if possible. Clean and disinfect items touched by floodwater; seek care if fever develops.</div>
+                </div>
+                <div class="feed-item">
+                  <div class="feed-meta">
+                    <span>For families in dengue area</span>
+                    <span class="pill-small">Dengue • High</span>
+                  </div>
+                  <div>Check balconies, plant pots, and drains for stagnant water. Use repellents and coils, especially at dawn and dusk.</div>
+                </div>
+                <div class="feed-item">
+                  <div class="feed-meta">
+                    <span>For elderly living alone</span>
+                    <span class="pill-small">Heat & Air • Combined</span>
+                  </div>
+                  <div>Stay hydrated, avoid midday heat, and ask family/neighbours to check in during extreme weather days.</div>
+                </div>
+                <div class="feed-item">
+                  <div class="feed-meta">
+                    <span>General tip</span>
+                    <span class="pill-small">MySejahtera Cities AI</span>
+                  </div>
+                  <div>Turn on notifications to receive early warnings before conditions worsen in your neighbourhood.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <section>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            🧭 Quick Glance – Today in KL
+          </div>
+        </div>
+        <div class="status-grid">
+          <div class="status-card">
+            <div class="status-label">Overall Risk</div>
+            <div class="status-main">Moderate</div>
+            <div class="status-level medium">Combo: Haze + Dengue + Rain</div>
+          </div>
+          <div class="status-card">
+            <div class="status-label">Notifications</div>
+            <div class="status-main">4 active</div>
+            <div class="status-level low">Customised to your profile</div>
+          </div>
+        </div>
+        <ul class="tips-list">
+          <li>System focuses on <strong>health-first routing & alerts</strong>, not generic traffic ETA.</li>
+          <li>Prototype showcases UI & flows; AI logic can be plugged in behind this interface.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="card-header">
+          <div class="card-title">
+            🏛️ For Authorities (Preview)
+          </div>
+        </div>
+        <div class="feed-list">
+          <div class="feed-item">
+            <div class="feed-meta">
+              <span>Hotspot: Cheras–Bandar Tun Razak</span>
+              <span class="pill-small">Multi-risk</span>
+            </div>
+            <div>AI suggests prioritising drain cleaning + targeted dengue fogging + clinic capacity planning.</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-meta">
+              <span>KL Flood Corridor</span>
+              <span class="pill-small">Preparedness</span>
+            </div>
+            <div>Overlay of rainfall + user flood reports flags 3 high-risk underpasses for early closure.</div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-meta">
+              <span>Disease Early-Warning</span>
+              <span class="pill-small">Predictive</span>
+            </div>
+            <div>Combined clinic visits + climate signals predict possible dengue uptick in the next 10–14 days.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    MySejahtera Cities™ – Healthy Cities Prototype UI • For SDG XI Hackathon 2025 (Preliminary Round)
+  </footer>
+</div>
+
+<script>
+  // Simple tab switcher
+  const tabs = document.querySelectorAll(".tab-btn");
+  const panels = {
+    dashboard: document.getElementById("tab-dashboard"),
+    report: document.getElementById("tab-report"),
+    alerts: document.getElementById("tab-alerts"),
+  };
+
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabs.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const target = btn.dataset.tab;
+      Object.keys(panels).forEach((key) => {
+        panels[key].style.display = key === target ? "block" : "none";
+      });
+    });
+  });
+
+  // Fake AI logic for the report form – just for UI demo
+  const form = document.getElementById("reportForm");
+  const aiBox = document.getElementById("aiAnalysis");
+  const aiSummaryText = document.getElementById("aiSummaryText");
+  const credTag = document.getElementById("credTag");
+  const riskTag = document.getElementById("riskTag");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const category = document.getElementById("category").value;
+    const location = document.getElementById("location").value || "your area";
+    let summary = "";
+    let cred = "";
+    let risk = "";
+
+    if (category === "flood") {
+      summary = `AI suspects a potential flood-related health risk near ${location}. If water reaches ankle level or higher, avoid walking through it and clean/disinfect items after.`;
+      cred = "Credibility: Medium–High (matches rain pattern)";
+      risk = "Risk Level: Elevated";
+    } else if (category === "air") {
+      summary = `Your report about haze/air quality near ${location} helps refine local PM2.5 estimates. People with asthma or heart disease should limit outdoor exposure.`;
+      cred = "Credibility: High (aligns with AQI sensors)";
+      risk = "Risk Level: High for sensitive groups";
+    } else if (category === "stagnant") {
+      summary = `Possible dengue breeding site detected at ${location}. Removing stagnant water within 24 hours is strongly recommended.`;
+      cred = "Credibility: High (pattern matches dengue risk)";
+      risk = "Risk Level: High";
+    } else if (category === "clinic") {
+      summary = `Clinic access issue near ${location}. AI can flag this as potential overcrowding and suggest alternative facilities for non-urgent cases.`;
+      cred = "Credibility: Medium (needs more reports)";
+      risk = "Risk Level: Service Impact";
+    } else if (category === "disease") {
+      summary = `You may be observing early disease signals at ${location}. AI compares this with MOH data to check for clusters or unusual symptom spikes.`;
+      cred = "Credibility: Under review (cross-checking)";
+      risk = "Risk Level: To be determined";
+    }
+
+    aiSummaryText.textContent = summary;
+    credTag.textContent = cred;
+    riskTag.textContent = risk;
+    aiBox.style.display = "block";
+  });
+
+  function fakeFillExample() {
+    document.getElementById("category").value = "stagnant";
+    document.getElementById("location").value = "Back lane, Block B, PPR Sri Permaisuri";
+    document.getElementById("description").value =
+      "Noticed stagnant water collecting in pails and tyres for more than a week. Many mosquitoes around the stairwell.";
+  }
+</script>
+</body>
+</html>
